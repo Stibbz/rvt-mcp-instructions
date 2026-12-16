@@ -3,14 +3,27 @@
 Rules for aligning foundation elements to the AD-ST-xxx generic-model columns (noise barrier posts) in a linked model.
 Agreed with the user during the GS02_GS03 and GS06 sessions (Dec 2026). Lengths in mm unless stated; Revit internal units are feet.
 
+## Repo layout (instructions for a future session)
+
+This file lives in the folder `AXZ_GKGS_Geo-Check/` of the repo, together with:
+- `footplate_helpers.cs`: source of the code module `footplate_helpers` used by this ruleset (same folder as this file).
+- The repo root also holds `revit-import-category-cleanup.md`: an unrelated procedure (duplicate imported CAD categories). Ignore it for the footplate audit.
+
+Start of every session:
+1. Read this file and open `footplate_helpers.cs` from the same folder.
+2. Call `revit_list_code_modules`. If `footplate_helpers` is missing (e.g. on another machine), save it with `revit_save_code_module` from `footplate_helpers.cs` before running any audit. Do not rewrite the geometry code yourself.
+3. The audit is read-only: report findings, select the elements in Revit, and wait for the user's decision before any change.
+4. Project names, element IDs, screenshot references (S01, S02, ...) and session notes (GS02, GS06, GS23, GS07) below are examples from the original author's models. Do not assume they apply to the current model. Check worksets, family names and types in the current model first.
+5. When a session produces new learnings, update this file. If `footplate_helpers.cs` changes, update it in this repo and re-save the module.
+
 ## 0. Reusable code module
 
-A compiled helper module `footplate_helpers` is saved in rvt-mcp (`revit_list_code_modules`). Pass `modules: ["footplate_helpers"]` to `send_code_to_revit` instead of pasting the geometry code:
+A compiled helper module `footplate_helpers` is saved in rvt-mcp (`revit_list_code_modules`). Its source is `footplate_helpers.cs` in this folder. Pass `modules: ["footplate_helpers"]` to `send_code_to_revit` instead of pasting the geometry code:
 - `FootplateHelper.GetFootplates(linkDoc, linkTransform, "AD-ST")` -> list of `FootplateInfo` (P in feet, plate frame, hole centres, hole radii mm, thickness/width/length mm)
 - `FootplateHelper.MinRodClearanceMm(ankergroep, footplate)`
 - `FootplateHelper.YawDifferenceDeg(footplate, elementTransform)`
 - `FootplateHelper.TopZAt(beam, x, y)` and `FootplateHelper.UndersideZ(element, x, y)` (feet)
-Source is kept in this repo as `footplate_helpers.cs`; the runtime copy lives in rvt-mcp local storage (`%LOCALAPPDATA%\Bimwright\rvt-mcp\bake.db`). After editing the `.cs`, re-save it with `revit_save_code_module`. Runtime-verified Dec 2026 (GS06: 16 plates, GS02_GS03: 121 plates). `GetFootplates` over all links takes ~70 s: the call can time out; then use `revit_get_operation_status` with the operationId instead of resending.
+The repo copy `footplate_helpers.cs` is the source of truth; the runtime copy lives in rvt-mcp local storage (`%LOCALAPPDATA%\Bimwright\rvt-mcp\bake.db`). After editing the `.cs`, re-save it with `revit_save_code_module`. Runtime-verified Dec 2026 (GS06: 16 plates, GS02_GS03: 121 plates). `GetFootplates` over all links takes ~70 s: the call can time out; then use `revit_get_operation_status` with the operationId instead of resending.
 
 ## 0b. Learnings from the GS06 session (Dec 2026)
 
